@@ -5,3 +5,6 @@ target/
 # Translaton
 piccolo.pot
 po/*.po~
+
+# Nix
+result*
