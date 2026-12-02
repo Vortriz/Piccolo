@@ -55,7 +55,7 @@ pub fn to_rgba(hsv: &Hsv<f32, Deg<f32>>) -> gtk::gdk::RGBA {
 pub fn parse_hex_to_rgb(hex: &str) -> Result<Rgb<f32>, String> {
     let hex = hex.trim_start_matches('#');
 
-    if hex.len() != 6 {
+    if !hex.is_ascii() || hex.len() != 6 {
         return Err("Hex string must be 6 characters long".to_string());
     }
 

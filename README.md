@@ -20,3 +20,10 @@ and in this project.
 - You can select a color
 - You can copy colors as any CSS color function or a hex code
 - Very neat UI
+
+## CLI Options
+- `-p`, `--pick`: Pick a color upon launch.
+- `-x`, `--hex <HEX>`: Set a hex color upon launch (with or without a leading `#`, e.g. `piccolo --hex "#ff00aa"` or `piccolo --hex ff00aa`).
+
+## Credits
+Originally created by **FatDawlf** ([Azakidev/Piccolo](https://github.com/Azakidev/Piccolo), [fatdawlf.art](https://fatdawlf.art)). This fork just adds the `--hex` flag.

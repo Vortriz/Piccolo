@@ -237,13 +237,7 @@ impl PiccoloWindow {
             .build();
     }
 
-    fn set_color(&self, color: Color) {
-        let col = Rgb::new(
-            color.red() as f32,
-            color.green() as f32,
-            color.blue() as f32,
-        );
-
+    pub fn set_rgb(&self, col: Rgb<f32>) {
         let hsv: Hsv<f32, Deg<f32>> = Hsv::from_color(&col);
 
         self.set_h(hsv.hue().0);
@@ -251,6 +245,16 @@ impl PiccoloWindow {
         self.set_v(hsv.value());
 
         self.save_color();
+    }
+
+    fn set_color(&self, color: Color) {
+        let col = Rgb::new(
+            color.red() as f32,
+            color.green() as f32,
+            color.blue() as f32,
+        );
+
+        self.set_rgb(col);
     }
 
     fn pick_color(&self) {

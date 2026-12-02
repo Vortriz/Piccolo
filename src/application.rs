@@ -8,9 +8,10 @@
 use adw::{prelude::*, subclass::prelude::*};
 use gettextrs::gettext;
 use gtk::{gio, glib};
-use std::cell::Cell;
+use prisma::Rgb;
+use std::cell::{Cell, RefCell};
 
-use crate::{PiccoloWindow, config::VERSION};
+use crate::{PiccoloWindow, components::utils::parse_hex_to_rgb, config::VERSION};
 
 mod imp {
 
@@ -19,6 +20,7 @@ mod imp {
     #[derive(Debug, Default)]
     pub struct PiccoloApplication {
         pub launch_pick: Cell<bool>,
+        pub launch_hex: RefCell<Option<Rgb<f32>>>,
     }
 
     #[glib::object_subclass]
@@ -43,6 +45,14 @@ mod imp {
                 &gettext("Pick a color upon launch"),
                 None,
             );
+            obj.add_main_option(
+                "hex",
+                glib::Char::from(b'x'),
+                glib::OptionFlags::NONE,
+                glib::OptionArg::String,
+                &gettext("Set a hex color upon launch"),
+                Some("HEX"),
+            );
         }
     }
 
@@ -55,10 +65,16 @@ mod imp {
                 window.upcast()
             });
 
-            if self.launch_pick.get()
-                && let Some(win) = window.downcast_ref::<PiccoloWindow>()
-            {
-                win.pick_color_and_present();
+            if let Some(win) = window.downcast_ref::<PiccoloWindow>() {
+                if let Some(rgb) = self.launch_hex.borrow_mut().take() {
+                    win.set_rgb(rgb);
+                }
+
+                if self.launch_pick.get() {
+                    win.pick_color_and_present();
+                } else {
+                    window.present();
+                }
             } else {
                 window.present();
             }
@@ -70,6 +86,21 @@ mod imp {
         ) -> std::ops::ControlFlow<glib::ExitCode> {
             if options.lookup_value("pick", None).is_some() {
                 self.launch_pick.set(true);
+            }
+
+            if let Some(hex) = options
+                .lookup_value("hex", Some(glib::VariantTy::STRING))
+                .and_then(|v| v.get::<String>())
+            {
+                match parse_hex_to_rgb(&hex) {
+                    Ok(rgb) => {
+                        self.launch_hex.replace(Some(rgb));
+                    }
+                    Err(e) => {
+                        eprintln!("Invalid hex color '{}': {}", hex, e);
+                        return std::ops::ControlFlow::Break(glib::ExitCode::FAILURE);
+                    }
+                }
             }
 
             std::ops::ControlFlow::Continue(())
